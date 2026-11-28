@@ -344,6 +344,7 @@ func handleOAuthLogin(c *gin.Context, provider oauth.Provider, oauthUser *oauth.
 	}
 
 	syncOAuthDingTalkUserGroup(user, oauthUser.ProviderUserID)
+	syncOAuthFeishuUserGroup(user, oauthUser.ProviderUserID)
 
 	// 8. Check user status
 	if user.Status != common.UserStatusEnabled {

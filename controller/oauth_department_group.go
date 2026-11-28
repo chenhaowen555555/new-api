@@ -18,6 +18,7 @@ type casdoorUserForGrouping struct {
 	ID          string            `json:"id"`
 	Name        string            `json:"name"`
 	DisplayName string            `json:"displayName"`
+	Lark        string            `json:"lark"`
 	Properties  map[string]string `json:"properties"`
 }
 
