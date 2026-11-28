@@ -181,6 +181,7 @@ func syncOAuthFeishuUserGroup(user *model.User, providerUserID string) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
+	warmFeishuRoster()
 
 	casdoorUser, err := findCasdoorUserForGrouping(ctx, user.Username, providerUserID)
 	if err != nil {
@@ -192,7 +193,20 @@ func syncOAuthFeishuUserGroup(user *model.User, providerUserID string) {
 		openID = strings.TrimSpace(casdoorUser.Properties["oauth_Lark_id"])
 	}
 	if openID == "" {
-		common.SysLog("[OAuth-Feishu-Group] skipped: user has no feishu binding in casdoor")
+		// Created through another provider (e.g. DingTalk): find the person in
+		// the Feishu directory by mobile number instead.
+		id, err := feishuOpenIDByMobile(ctx, casdoorUser.Phone)
+		if err != nil {
+			common.SysLog("[OAuth-Feishu-Group] mobile lookup failed: " + err.Error())
+			return
+		}
+		if id != "" {
+			openID = id
+			common.SysLog("[OAuth-Feishu-Group] no feishu binding in casdoor, matched feishu user by mobile for " + user.Username)
+		}
+	}
+	if openID == "" {
+		common.SysLog("[OAuth-Feishu-Group] skipped: user has no feishu binding in casdoor and no mobile match in feishu")
 		return
 	}
 	fsUser, err := feishuUser(ctx, openID)
