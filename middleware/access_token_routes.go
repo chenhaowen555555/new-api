@@ -255,7 +255,7 @@ var accessTokenRouteRules = map[string]accessTokenRouteRule{
 	"GET /api/data/flow":                        accessTokenScopeRule("log:read"),
 	"GET /api/data/flow/self":                   accessTokenScopeRule("usage:read"),
 	// Bluetti department dashboard scope: browser session only, never an access token.
-	"POST /api/data/department-scope/sync": accessTokenSessionRule,
+	"POST /api/data/department-scope/sync": accessTokenScopeRule("user:write"),
 	"GET /api/data/department-scope/debug": accessTokenSessionRule,
 
 	// router/api-router.go: /api/group, /api/prefill_group
