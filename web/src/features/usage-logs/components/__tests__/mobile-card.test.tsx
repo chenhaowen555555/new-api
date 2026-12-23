@@ -172,9 +172,16 @@ it.each([false, true])(
       ],
     })
     const button = screen.getByRole('button', { name: `Model: ${longName}` })
-    expect(within(button).getByText(longName)).toHaveClass(
+    const modelText = within(button).getByText(longName)
+    expect(modelText).toHaveClass(
       'line-clamp-2',
+      'leading-5',
       '[overflow-wrap:anywhere]'
+    )
+    expect(modelText.closest('[data-slot="status-badge"]')).toHaveClass(
+      'max-w-full',
+      'min-h-6',
+      'py-px'
     )
     button.focus()
     await user.keyboard('{Enter}')
@@ -329,4 +336,21 @@ it('shows loading placeholders without displaying stale log fields', () => {
   expect(
     screen.queryByRole('button', { name: /^Model:/ })
   ).not.toBeInTheDocument()
+})
+
+it('labels a no-output upstream failure apart from other errors', () => {
+  const errorLog = { ...log, type: 5, quota: 0, content: 'status_code=500' }
+  renderLogs({
+    logs: [
+      { ...errorLog, id: 11 },
+      {
+        ...errorLog,
+        id: 12,
+        content: 'status_code=400, Invalid signature',
+        other: JSON.stringify({ empty_failure: true }),
+      },
+    ],
+  })
+  expect(screen.getAllByText('Error')).toHaveLength(1)
+  expect(screen.getAllByText('No-output failure')).toHaveLength(1)
 })
